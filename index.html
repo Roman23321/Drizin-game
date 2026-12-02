@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Дризин Кликер</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif;user-select:none;-webkit-user-select:none}
+html,body{background:#14141f;color:#fff;width:100vw;height:100vh;overflow:hidden}
+.vs{display:flex;position:fixed;inset:0;background:#000;justify-content:center;align-items:center;z-index:99}
+.vs video{display:none;width:100vw;height:100vh;object-fit:cover}
+.skb{display:none;position:fixed;bottom:25px;right:25px;z-index:101;padding:12px 24px;font-size:16px;box-shadow:0 4px 15px rgba(0,0,0,.8)}
+.w{display:flex;width:100vw;height:100vh;gap:12px;background:#1f1f2e;padding:12px}
+.l{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
+.r{flex:1;display:flex;flex-direction:column;gap:8px;background:#181824;padding:12px;border-radius:14px;overflow-y:auto;min-width:0}
+@media(max-width:768px){html,body{overflow-y:auto;height:auto}.w{flex-direction:column;height:auto;min-height:100vh;padding:8px}.st{min-height:300px}}
+.hype-box{background:#181824;padding:8px 12px;border-radius:10px}
+.hype-bg{width:100%;height:8px;background:#0d0d14;border-radius:4px;overflow:hidden;margin-top:4px}
+.hype-fill{height:100%;width:0%;background:linear-gradient(90deg,#00b0ff,#d500f9,#ffd700);transition:width .1s linear}
+.st{flex:1;position:relative;background:#111;border-radius:14px;overflow:hidden;cursor:pointer;border:3px solid #444;touch-action:none;transition:border-color .2s,box-shadow .2s}
+.st.hype-on{border-color:#ffd700;box-shadow:0 0 25px rgba(255,215,0,.6)}
+.st img#cp{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.gold-coin{display:none;position:absolute;width:62px;height:62px;border-radius:50%;object-fit:cover;z-index:15;cursor:pointer;animation:spinC 1.2s linear infinite;filter:drop-shadow(0 0 12px #ffd700)}
+@keyframes spinC{50%{transform:scale(1.18) rotate(180deg)}100%{transform:scale(1) rotate(360deg)}}
+.pop{position:absolute;color:#ffd700;font-size:22px;font-weight:bold;pointer-events:none;text-shadow:0 2px 5px #000;animation:up .7s forwards;z-index:8}
+@keyframes up{to{opacity:0;transform:translateY(-65px)}}
+.hb{display:none;position:absolute;bottom:15px;left:50%;transform:translateX(-50%);background:rgba(15,15,25,.92);border:2px solid #00b0ff;padding:12px 20px;border-radius:16px;flex-direction:column;align-items:center;gap:8px;z-index:10;white-space:nowrap;box-shadow:0 5px 20px rgba(0,0,0,.8)}
+.warn{display:none;background:#ff1744;color:#fff;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:bold}
+.b{padding:10px 14px;font-size:14px;font-weight:bold;border:none;border-radius:10px;cursor:pointer}
+.b:active:not(:disabled){transform:scale(.97)}
+.b:disabled{opacity:.4;cursor:not-allowed}.g{background:#ffd700;color:#000}.bl{background:#00b0ff;color:#fff}.p{background:#7c4dff;color:#fff}
+.u{background:#262638;color:#fff;border:1px solid #444;display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left}
+.bal{font-size:24px;font-weight:bold;color:#ffd700;display:flex;align-items:center;gap:8px}
+.cn{width:30px;height:30px;border-radius:50%;object-fit:cover;background:#ffd700}
+.player{background:#222234;border:1px solid #3c3c54;border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.p-title{font-size:13px;font-weight:bold;color:#00e676;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.p-btns{display:flex;gap:6px}
+.p-btn{background:#32324a;color:#fff;border:none;border-radius:8px;padding:7px 11px;font-size:14px;cursor:pointer;font-weight:bold}
+.p-btn:active{transform:scale(.94)}
+.m{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);justify-content:center;align-items:center;z-index:50;padding:10px}
+.bx{background:#1f1f2e;padding:16px;border-radius:14px;width:100%;max-width:480px;max-height:85vh;overflow-y:auto;border:2px solid #ffd700}
+.it{display:flex;align-items:center;gap:10px;background:#181824;padding:8px;border-radius:10px;margin-bottom:8px}
+.it img{width:50px;height:50px;border-radius:8px;object-fit:cover}
+</style>
+</head>
+<body>
+<div class="vs" id="vs">
+  <button type="button" class="b g" id="sb" style="font-size:22px;padding:18px 36px;border-radius:50px" onclick="startIntro()">🔊 Включить звук и начать</button>
+  <video id="v" src="intro.mp4" playsinline onended="endIntro()" onerror="endIntro()"></video>
+  <button type="button" class="b bl skb" id="skb" onclick="endIntro()">Пропустить интро ▶</button>
+</div>
+<div class="w">
+  <div class="l">
+    <div style="display:flex;justify-content:space-between;align-items:center;background:#181824;padding:8px 12px;border-radius:10px">
+      <span id="hl" style="font-weight:bold;font-size:13px">🔥 Нагрев: 110с</span>
+      <span class="warn" id="wn">⚠️ НАГРЕВ x2!</span>
+      <div style="display:flex;gap:6px">
+        <button type="button" class="b" id="sfx-b" style="padding:5px 8px;font-size:12px;background:#333;color:#fff" onclick="toggleSfx()">🔊</button>
+        <button type="button" class="b bl" style="padding:5px 10px;font-size:12px" onclick="replayIntro()">🎬 Интро</button>
+      </div>
+    </div>
+    <div class="hype-box">
+      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:bold;color:#ccc">
+        <span>⚡ Хайп-комбо</span><span id="hp-txt" style="color:#ffd700">x1</span>
+      </div>
+      <div class="hype-bg"><div class="hype-fill" id="hp-bar"></div></div>
+    </div>
+    <div class="st" id="st">
+      <img id="cp" src="ps1_ok.jpg" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=this.src.replace('.jpg','.png')}">
+      <img id="gc" class="gold-coin" src="coin.jpg" onclick="catchGold(event)" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=this.src.replace('.jpg','.png')}">
+      <div class="hb" id="hb">
+        <div style="font-size:15px;font-weight:bold;color:#ffea00">❄️ Остынет через: <span id="ct">15</span>с</div>
+        <button type="button" class="b bl" style="font-size:16px;padding:10px 24px" onclick="event.stopPropagation();cool()">💨 Дуть (-1с)</button>
+      </div>
+    </div>
+  </div>
+  <div class="r">
+    <div style="display:flex;justify-content:space-between;align-items:center;background:#222234;padding:10px 14px;border-radius:12px">
+      <div class="bal"><img class="cn" src="coin.jpg" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=this.src.replace('.jpg','.png')}"><span id="bt">0</span></div>
+      <div style="text-align:right">
+        <div id="cn" style="background:#3a3a52;padding:4px 10px;border-radius:6px;font-weight:bold;font-size:13px">PS1</div>
+        <div id="cr-txt" style="font-size:11px;color:#ffd700;margin-top:3px">👑 Короны: 0 (x1)</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <button type="button" class="b g" onclick="shop()">🛒 МАГАЗИН</button>
+      <button type="button" class="b p" onclick="quest()">🏆 ЗАДАНИЯ</button>
+    </div>
+    <button type="button" class="b u" id="bc" onclick="buyC()"><div><b>👆 Клик (+<span id="ca">1</span>)</b><br><small><span id="cu">1</span> DC</small></div><b style="color:#ffd700"><span id="cs">50</span> DC</b></button>
+    <button type="button" class="b u" id="bp" onclick="buyP()"><div><b>📹 Стрим (+<span id="pa">2</span>/с)</b><br><small><span id="pu">0</span> DC/с</small></div><b style="color:#ffd700"><span id="ps">120</span> DC</b></button>
+    <button type="button" class="b u" id="bt2" onclick="buyT()"><div><b>❄️ Охлаждение (+15с)</b><br><small>Ур. <span id="tl-txt">1</span></small></div><b style="color:#ffd700"><span id="ts">200</span> DC</b></button>
+    <button type="button" class="b u" id="b-pr" style="border-color:#ffd700;background:#2b2310" onclick="doPrestige()"><div><b style="color:#ffd700">👑 Перерождение (+1 Корона)</b><br><small style="color:#ccc">Сброс до PS1, доход x2 навсегда!</small></div><b style="color:#ffd700">1 000 000 DC</b></button>
+    <div class="player">
+      <div class="p-title" id="tr-name">🎵 Трек 1 (track1.mp3)</div>
+      <div class="p-btns">
+        <button type="button" class="p-btn" onclick="prevTrack()">⏮</button>
+        <button type="button" class="p-btn" id="play-btn" onclick="toggleMusic()">▶️</button>
+        <button type="button" class="p-btn" onclick="nextTrack()">⏭</button>
+      </div>
+    </div>
+    <audio id="bgm" onended="nextTrack()"></audio>
+    <div style="margin-top:auto;text-align:center;font-size:11px;color:#666;cursor:pointer;text-decoration:underline" onclick="resetAll()">Сбросить весь прогресс</div>
+  </div>
+</div>
+<div class="m" id="ms"><div class="bx"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><h3 style="color:#ffd700">🛒 Магазин</h3><button type="button" class="b" style="background:#ff1744;color:#fff;padding:4px 10px" onclick="ms.style.display='none'">✖</button></div><div id="sl"></div></div></div>
+<div class="m" id="mq"><div class="bx"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><h3 style="color:#ffd700">🏆 Задания</h3><button type="button" class="b" style="background:#ff1744;color:#fff;padding:4px 10px" onclick="mq.style.display='none'">✖</button></div><div id="ql"></div></div></div>
+<script>
+const tracks = "track1.mp3,track2.mp3,track3.mp3".split(',');
+const trackNames = "🎵 Трек 1,🎵 Трек 2,🎵 Трек 3".split(',');
+let trIdx = 0;
+
+const nm = "Новичок PS1,Школьник PS2,Студент PS3,Бизнесмен PS4,Босс PS5".split(',');
+const cnm = "PS1,PS2,PS3,PS4,PS5".split(',');
+const ok = "ps1_ok.jpg,ps2_ok.jpg,ps3_ok.jpg,ps4_ok.jpg,ps5_ok.jpg".split(',');
+const fl = "ps1_fail.jpg,ps2_fail.jpg,ps3_fail.jpg,ps4_fail.jpg,ps5_ok.jpg".split(',');
+const ml = "1,5,25,100,500".split(',').map(Number);
+const cs = "0,3500,22000,130000,650000".split(',').map(Number);
+const br = "1,1,1,1,0".split(',').map(Number);
+
+const g = k => localStorage.getItem(k);
+let c = +g('c') || 0;
+let id = +g('id') || 0;
+let ow = g('ow') || "0,";
+let cl = +g('cl') || 1;
+let cc = +g('cc') || 50;
+let pl = +g('pl') || 0;
+let pc = +g('pc') || 120;
+let tl = +g('tl') || 1;
+let tc = +g('tc') || 200;
+let ck = +g('ck') || 0;
+let q1 = +g('q1') || 0;
+let q2 = +g('q2') || 0;
+let cr = +g('cr') || 0;
+
+let ht = 110 + (tl - 1) * 15;
+let bk = 0, co = 15, run = 0, lx = 0, ly = 0, ds = 0, th = 0, cps = 0, fast = 0, hype = 0, sfx = 1, actx = null;
+cp.src = ok.at(id);
+
+const bgm = document.getElementById('bgm');
+function loadTrack(autoPlay) {
+  bgm.src = tracks.at(trIdx);
+  document.getElementById('tr-name').innerText = trackNames.at(trIdx) + ' (' + tracks.at(trIdx) + ')';
+  if (autoPlay) {
+    bgm.play().then(() => { document.getElementById('play-btn').innerText = '⏸'; }).catch(() => { document.getElementById('play-btn').innerText = '▶️'; });
+  } else {
+    document.getElementById('play-btn').innerText = '▶️';
+  }
+}
+function toggleMusic() {
+  if (!bgm.src) loadTrack(true);
+  else if (bgm.paused) { bgm.play().then(() => { document.getElementById('play-btn').innerText = '⏸'; }).catch(() => {}); }
+  else { bgm.pause(); document.getElementById('play-btn').innerText = '▶️'; }
+}
+function nextTrack() {
+  trIdx = (trIdx + 1) % tracks.length;
+  loadTrack(true);
+}
+function prevTrack() {
+  trIdx = (trIdx - 1 + tracks.length) % tracks.length;
+  loadTrack(true);
+}
+loadTrack(false);
+
+function beep(f, t, d) {
+  if (!sfx) return;
+  try {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const o = actx.createOscillator(), gn = actx.createGain();
+    o.type = t; o.frequency.value = f; gn.gain.value = 0.06;
+    gn.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + d);
+    o.connect(gn); gn.connect(actx.destination); o.start(); o.stop(actx.currentTime + d);
+  } catch (e) {}
+}
+
+function toggleSfx() {
+  sfx = sfx ? 0 : 1;
+  document.getElementById('sfx-b').innerText = sfx ? '🔊' : '🔇';
+}
+
+function sv() {
+  const s = (k, v) => localStorage.setItem(k, v);
+  s('c', c); s('id', id); s('ow', ow);
+  s('cl', cl); s('cc', cc); s('pl', pl);
+  s('pc', pc); s('tl', tl); s('tc', tc);
+  s('ck', ck); s('q1', q1); s('q2', q2); s('cr', cr);
+}
+
+function resetAll() {
+  if (confirm('Сбросить весь прогресс и короны?')) {
+    localStorage.clear();
+    location.reload();
+  }
+}
+
+function startIntro() {
+  sb.style.display = 'none';
+  v.style.display = 'block';
+  skb.style.display = 'block';
+  v.muted = false;
+  v.play().catch(endIntro);
+}
+
+function endIntro() {
+  v.pause();
+  vs.style.display = 'none';
+  skb.style.display = 'none';
+  run = 1;
+  loadTrack(true);
+}
+
+function replayIntro() {
+  bgm.pause();
+  document.getElementById('play-btn').innerText = '▶️';
+  vs.style.display = 'flex';
+  sb.style.display = 'none';
+  v.style.display = 'block';
+  skb.style.display = 'block';
+  v.currentTime = 0;
+  v.muted = false;
+  v.play().catch(endIntro);
+}
+
+function flyTxt(x, y, txt) {
+  const r = st.getBoundingClientRect();
+  const d = document.createElement('div');
+  d.className = 'pop';
+  d.innerText = txt;
+  d.style.left = (x - r.left - 25) + 'px';
+  d.style.top = (y - r.top - 15) + 'px';
+  st.appendChild(d);
+  setTimeout(() => d.remove(), 700);
+}
+function prMult() { return Math.pow(2, cr); }
+
+function dr() {
+  const pm = prMult();
+  const m = ml.at(id) * pm * (hype >= 80 ? 2 : 1);
+  bt.innerText = c.toLocaleString('ru-RU');
+  cn.innerText = cnm.at(id);
+  document.getElementById('cr-txt').innerText = `👑 Короны: ${cr} (x${pm})`;
+  cu.innerText = cl * m;
+  ca.innerText = ml.at(id) * pm;
+  cs.innerText = cc;
+  bc.disabled = c < cc;
+  pu.innerText = pl * ml.at(id) * 2 * pm;
+  pa.innerText = ml.at(id) * 2 * pm;
+  ps.innerText = pc;
+  bp.disabled = c < pc;
+  document.getElementById('tl-txt').innerText = tl;
+  ts.innerText = tc;
+  bt2.disabled = c < tc;
+  document.getElementById('b-pr').disabled = c < 1000000;
+}
+
+function buyC() { if (c >= cc) { c -= cc; cl++; cc = Math.floor(cc * 1.5); beep(650, 'square', 0.1); sv(); dr(); } }
+function buyP() { if (c >= pc) { c -= pc; pl++; pc = Math.floor(pc * 1.6); beep(720, 'square', 0.1); sv(); dr(); } }
+function buyT() { if (c >= tc) { c -= tc; tl++; tc = Math.floor(tc * 1.7); if (!bk) ht += 15; beep(800, 'square', 0.1); sv(); dr(); } }
+
+function doPrestige() {
+  if (c < 1000000) return;
+  if (!confirm('Переродиться? Консоли и улучшения сбросятся до PS1, но ты получишь +1 Корону (доход x2 навсегда)!')) return;
+  cr++; c = 0; id = 0; ow = "0,"; cl = 1; cc = 50; pl = 0; pc = 120; tl = 1; tc = 200;
+  bk = 0; ht = 110; hb.style.display = 'none'; cp.dataset.f = ""; cp.src = ok.at(0);
+  beep(950, 'triangle', 0.4); sv(); dr();
+}
+
+function tap(x, y) {
+  if (bk) return;
+  hype = Math.min(100, hype + 9);
+  const gain = cl * ml.at(id) * prMult() * (hype >= 80 ? 2 : 1);
+  c += gain;
+  ck++;
+  cps++;
+  beep(hype >= 80 ? 580 : 420, 'triangle', 0.06);
+  if (cps >= 4 && br.at(id)) { fast = 1; wn.style.display = 'inline'; }
+  if (x && y) flyTxt(x, y, '+' + gain);
+  sv();
+  dr();
+}
+
+function catchGold(e) {
+  e.stopPropagation();
+  gc.style.display = 'none';
+  const bonus = cl * ml.at(id) * prMult() * 50;
+  c += bonus;
+  beep(980, 'sine', 0.25);
+  flyTxt(e.clientX || 150, e.clientY || 150, 'БОНУС +' + bonus + '!');
+  sv();
+  dr();
+}
+
+function cool() {
+  if (!bk) return;
+  co--;
+  ct.innerText = co;
+  beep(260, 'sine', 0.05);
+  if (co <= 0) {
+    bk = 0; fast = 0; wn.style.display = 'none';
+    ht = 110 + (tl - 1) * 15;
+    hb.style.display = 'none';
+    cp.dataset.f = "";
+    cp.src = ok.at(id);
+  }
+}
+
+st.onclick = e => { if (!th && e.target.tagName !== 'BUTTON' && e.target.id !== 'gc') tap(e.clientX, e.clientY); };
+st.ontouchstart = e => {
+  if (e.target.tagName === 'BUTTON' || e.target.id === 'gc') return;
+  e.preventDefault(); th = 1;
+  const t = e.touches.item(0); lx = t.clientX; ly = t.clientY; ds = 0;
+  bk ? cool() : tap(t.clientX, t.clientY);
+};
+st.ontouchmove = e => {
+  if (!th) return;
+  e.preventDefault();
+  const t = e.touches.item(0);
+  ds += Math.hypot(t.clientX - lx, t.clientY - ly);
+  lx = t.clientX; ly = t.clientY;
+  if (ds >= 35) { ds = 0; bk ? cool() : tap(t.clientX, t.clientY); }
+};
+st.ontouchend = () => th = 0;
+
+window.onkeydown = e => {
+  if (e.repeat) return;
+  if (e.code === 'KeyF' || e.key === 'f' || e.key === 'а') { c = 999999999; sv(); dr(); }
+  if (e.code === 'KeyG' || e.key === 'g' || e.key === 'п') {
+    bk = 0; ht = 10; hb.style.display = 'none'; cp.dataset.f = ""; cp.src = ok.at(id); hl.innerText = "🔥 Нагрев: 10с";
+  }
+};
+
+function shop() {
+  sl.innerHTML = '';
+  for (let i = 0; i < 5; i++) {
+    const h = ow.indexOf(i + ',') !== -1;
+    const e = id === i;
+    const b = e
+      ? '<button type="button" class="b" style="background:#00e676;color:#000">Выбрано</button>'
+      : (h
+        ? `<button type="button" class="b bl" onclick="eq(${i})">Выбрать</button>`
+        : `<button type="button" class="b g" ${c >= cs.at(i) ? '' : 'disabled'} onclick="by(${i})">${cs.at(i)} DC</button>`);
+    sl.innerHTML += `<div class="it"><img src="${ok.at(i)}" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=this.src.replace('.jpg','.png')}"><div style="flex:1"><b>${nm.at(i)}</b><br><small style="color:#00e676">x${ml.at(i)}</small></div>${b}</div>`;
+  }
+  ms.style.display = 'flex';
+}
+
+function by(i) { if (c >= cs.at(i)) { c -= cs.at(i); ow += i + ','; eq(i); shop(); } }
+function eq(i) {
+  id = i; bk = 0; fast = 0; wn.style.display = 'none';
+  ht = 110 + (tl - 1) * 15; hb.style.display = 'none'; cp.dataset.f = ""; cp.src = ok.at(i);
+  beep(700, 'triangle', 0.2); sv(); dr();
+}
+
+function quest() {
+  const b1 = q1
+    ? '<button type="button" class="b" disabled>✔</button>'
+    : `<button type="button" class="b g" ${ck >= 100 ? '' : 'disabled'} onclick="q1=1;c+=500;beep(880,'sine',.2);sv();quest();dr()">+500</button>`;
+  const b2 = q2
+    ? '<button type="button" class="b" disabled>✔</button>'
+    : `<button type="button" class="b g" ${ow.indexOf('2,') !== -1 ? '' : 'disabled'} onclick="q2=1;c+=8000;beep(880,'sine',.2);sv();quest();dr()">+8000</button>`;
+  ql.innerHTML = `<div class="it"><div style="flex:1"><b>100 кликов</b><br><small>${Math.min(ck, 100)}/100</small></div>${b1}</div><div class="it"><div style="flex:1"><b>Купить PS3</b></div>${b2}</div>`;
+  mq.style.display = 'flex';
+}
+
+setInterval(() => {
+  if (hype > 0) {
+    hype = Math.max(0, hype - 2);
+    document.getElementById('hp-bar').style.width = hype + '%';
+    const on = hype >= 80;
+    document.getElementById('hp-txt').innerText = on ? 'x2 🔥' : 'x1';
+    if (on) st.classList.add('hype-on'); else st.classList.remove('hype-on');
+    dr();
+  }
+}, 100);
+
+setInterval(() => {
+  if (!run || bk) return;
+  gc.style.left = Math.floor(Math.random() * 70 + 10) + '%';
+  gc.style.top = Math.floor(Math.random() * 60 + 15) + '%';
+  gc.style.display = 'block';
+  setTimeout(() => { gc.style.display = 'none'; }, 4000);
+}, 35000);
+
+setInterval(() => {
+  if (!run) return;
+  if (cps < 4) { fast = 0; wn.style.display = 'none'; }
+  cps = 0;
+  const m = ml.at(id) * prMult();
+  if (pl > 0) { c += pl * m * 2; sv(); }
+  if (!br.at(id)) { hl.innerText = "❄️ PS5 не греется"; wn.style.display = 'none'; dr(); return; }
+  if (!bk) {
+    ht -= (fast ? 2 : 1);
+    hl.innerText = "🔥 Нагрев: " + Math.max(0, ht) + "с";
+    if (ht <= 0) {
+      bk = 1; fast = 0; wn.style.display = 'none'; gc.style.display = 'none';
+      co = 15; cp.dataset.f = ""; cp.src = fl.at(id); hb.style.display = 'flex'; ct.innerText = 15;
+      beep(160, 'sawtooth', 0.35);
+    }
+  } else {
+    co--;
+    ct.innerText = co;
+    if (co <= 0) {
+      bk = 0; ht = 110 + (tl - 1) * 15; hb.style.display = 'none'; cp.dataset.f = ""; cp.src = ok.at(id);
+    }
+  }
+  dr();
+}, 1000);
+
+dr();
+</script>
+</body>
+</html>
